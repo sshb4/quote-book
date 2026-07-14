@@ -1,0 +1,3689 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quotebook Index</title>
+  <style>
+    :root {
+      --bg: #f6f6f4;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #0f766e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 14px 32px;
+    }
+
+    .header {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.8rem;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .updated {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+
+    select {
+      font: inherit;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .entries {
+      display: grid;
+      gap: 10px;
+    }
+
+    .entry {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .entry-head {
+      display: flex;
+      justify-content: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .date { color: var(--accent); font-weight: 600; }
+    .speaker {
+      margin-top: 8px;
+      text-align: right;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .quote {
+      margin: 0;
+      white-space: pre-wrap;
+    }
+
+    .side {
+      position: sticky;
+      top: 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .side h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .leaderboard {
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+      display: grid;
+      gap: 6px;
+    }
+
+    .leaderboard li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.95rem;
+    }
+
+    .leader-name {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .rank {
+      color: var(--muted);
+      min-width: 1.4em;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+
+    .empty {
+      background: var(--panel);
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .side { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <h1>Quotebook Index</h1>
+      <div class="meta">
+        <div id="summary">Loading entries...</div>
+        <div class="updated">Updated 7/14/26</div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <label for="yearSelect">Sort by year</label>
+      <select id="yearSelect">
+        <option value="all">All years</option>
+      </select>
+    </div>
+
+    <div class="grid">
+      <main>
+        <div id="entries" class="entries"></div>
+      </main>
+      <aside class="side">
+        <h2>Leaderboard</h2>
+        <ol id="leaderboard" class="leaderboard"></ol>
+        <div id="boardStatus" class="status"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script id="quoteData" type="text/plain">
+
+2023 quote book
+
+1/1, 12:08 am: 
+
+“I’m actually her sister” 
+
+Jordan (about Jess)
+
+
+2/2, 11:36 am:
+
+“I think I broke my cat’s arm”
+
+Kamella 
+
+
+2/23, about 1:30 pm:
+
+“Obviously, I smoked crack today”
+
+…
+
+“No, I’m not advocating the use of drugs either”
+
+Bowler
+
+
+2/17, about 2:51 pm:
+
+“That is musty. Don’t recommend”
+
+Sariah (about a shake Liza Bean had already been chugging for several minutes)
+
+
+2/23, about 1:00 pm: 
+
+“I need an A to live”
+
+Laneah
+
+
+4/11: 
+
+“Chicken’s my favorite color!”
+
+Unknown
+
+
+4/11, 12:02 pm: 
+
+“Alright nerds, listen up, we have a lot to do today.”
+
+Larsen
+
+
+4/16, 4:~~ pm: 
+
+“I’m her sister.”
+
+Jordan (again)
+
+
+4/20, between 12:00 and 12:45 pm: 
+
+“Like that smash button” 
+
+Unknown 
+
+
+Student: “Are we allowed to lie?”
+
+Larsen: “I’m grading based on your knowledge, not your morality.”
+
+
+
+[explaining good diction or somethin]
+
+Larsen: It’s not the same je ne sais quoi.” 
+
+Cayson: …I don’t speak spanish. 
+
+
+
+4/29, 9:11 pm: 
+
+“I was busy making a lego chicken, then I remembered this existed”
+
+Frankie (explaining why he’s late to the stake dance)
+
+
+5/14, ~11:40 am: 
+
+“Joely, close your eyes!!”
+
+Hazel (during closing prayer in primary)
+
+
+7/14, 11:11 pm:
+
+“Do the most for the most least”
+
+Dad (playing Jamaica)
+
+
+7/23, 9:27 pm: 
+
+“I will kill you so many times”
+
+Jason (to dad trash talking the Saints)
+
+
+7/24, 3:13: 
+
+“No I meant it’s cool you have armpit lice”
+
+Mom (opening birthday presents)
+
+
+8/11, 7:15 am:
+
+“She’s got morning sickness, but she’s not pregnant”
+
+Hailey (efy)
+
+
+8/14, 3:16 pm:
+
+“I frickin looked like white Dora”
+
+Sariah 
+
+
+8/16?: 
+
+“We should just get married.”
+
+Joe Mack (to Ryan) 
+
+
+8/17, 11:35 am:
+
+“I never wanted to kiss you so bad”
+
+Cayson, totally not to Elgin or Owen
+
+
+8/17, 11:45 am: 
+
+“Can I call you daddy?”
+
+Cayson
+
+
+8/24: 
+
+“That’s pretty rad.”
+
+Unknown
+
+
+8/24: 
+
+“Oop-sorry.”
+
+Bowler (to an inanimate object)
+
+
+8/29: 
+
+“I think they had a foot fetish.”
+
+Bowler
+
+
+8/30: 
+
+“Why does everyone think I’m racist?”
+
+Elgin 
+
+
+8/30, 3:00~ pm:
+
+“..a middle aged child”
+
+Owen (referring to teenagers)
+
+
+8/30: 
+
+“I knew you were gay”
+
+Owen J (about Owen G)
+
+
+8/31: 
+
+Bowler: “Everybody understand this kind of problem?”
+
+Elijah: “…I’ll figure it out.”
+
+
+
+8/31: 
+
+“Alright smart***.”
+
+Bowler
+
+
+9/6:
+
+“Like a piece of toast with jam”
+
+Kamella
+
+
+9/8:
+
+“Respectfully, shut up.”
+
+Owen 
+
+
+9/9: 
+
+“You can‘t go to jail if you’re dead”
+
+Elgin
+
+
+9/9: 
+
+“Owen don’t act depressed!”
+
+Kennedy
+
+
+9/9: 
+
+“hehe Cayson’s GAY”
+
+Owen (when he learned that you have to turn on Rainbow Road to get to his house, because naturally, that’s of course the first thing you think of when you hear “rainbow road”)
+
+
+9/12: 
+
+“You know it’s really bad when you get 12th place in Mario Kart when there’s only 4 people playing.”
+
+Coach Ward
+
+
+9/12: 
+
+“Coach, I respect you as a person. I also respect the fact that your forearms are the size of my biceps.”
+
+Raf
+
+
+9/17: 
+
+Saige: “Did you go to build-a-bear?”
+
+Owen: “..What’s that?”
+
+
+
+9/18: 
+
+“Oh my gosh Coach, we have the same pencil!!”
+
+Ryan (about a #2)
+
+
+9/18: 
+
+“After the resurrection, I’m gonna have hair like that.”
+
+Coach 
+
+
+9/18: 
+
+“I’m like a human pop it.”
+
+Coach 
+
+
+9/18: 
+
+“Are you trying to gaslight me? Because it’s not working.”
+
+Chris (to Sam)
+
+
+9/19: 
+
+Craig: “We change the laws of math so it fits?”
+
+Bowler: “YES!”
+
+
+9/19: 
+
+“I would rather have two math classes than English.”
+
+Victoria 
+
+
+9/20: 
+
+Coach: “Noah, are you like the ball boy for the girls’ tennis team?”
+
+Noah: “Aw I wish”
+
+
+
+9/20: 
+
+“Yeah we beat the Crimson cr- na I shouldn’t say that.”
+
+Joe Mack
+
+
+9/20: 
+
+Joe Mack: “Hey, Ryan can give you mouth-to-mouth!”
+
+Coach: “Oh-I better get up then.” 
+
+
+
+9/20: 
+
+“I hope you have a bad day.”
+
+Smith
+
+
+9/20: 
+
+“You’re walking like a sassy, middle-aged white lady.”
+
+Giselle (about Elijah)
+
+
+9/21: 
+
+“You really suck.”
+
+Bowler 
+
+
+9/24: 
+
+[whispered into mic] “He’s ALIVE”
+
+Primary kid in program 
+
+
+9/25: 
+
+“Yo multi shot!”
+
+Jared (when someone said they think maybe multiple people, instead of just one got hit by a car)
+
+
+9/26: 
+
+Luke: “Dude, the most racist, unattractive guy in my friend group now has a girlfriend.”
+
+Noah: “So…you got a girlfriend?”
+
+
+
+9/26: 
+
+“Elgin I’ll suck your toes if you show me your hairline”
+
+Elijah 
+
+
+9/27: 
+
+“I love Daddy Washington!!”
+
+Jonathan?, history class
+
+
+9/27: 
+
+Charese: “Hey I think I wanna sign us up to go through the temple open house tour again.”
+
+Ben (rizz god): “Why don’t we just go do the real thing?”
+
+
+
+9/28: 
+
+“It doesn’t count as xenophobia if it’s British people though.”
+
+Giselle
+
+
+9/29: 
+
+“He threw it like he was kicking the TV’s buttcrack.”
+
+Ethan’s explanation of one of his friend’s apparent anger issues
+
+
+9/29: 
+
+“I want the mud cars”
+
+Henry explaining what show he wants 
+
+
+10/2: 
+
+“Everything’s going wonderfully according to my evil plan.”
+
+Coach Ward
+
+
+10/3: 
+
+[essentially, that the soft spot on a baby’s head is basically a stress ball and you could just squeeze it. it was too horrific to remember]
+
+Grant 
+
+
+10/5: 
+
+“We should make it… not that ugly”
+
+Noah
+
+
+10/8: 
+
+“What in the pantaLOONES Emma are you wearing??”
+
+Sariah
+
+
+10/9: 
+
+“You’re not going to the SUCCESS Academy TikTok Rizz Party 🎉 😱🤔?!”
+
+Elijah (emojis added for effect) 
+
+
+10/11: 
+
+“His hair is like a perfect marshmallow”
+
+Unknown, about Cayson, also known as the Eminem of the chess world
+
+
+10/11: 
+
+“It would be like Nikocado sitting on a four year old”
+
+Grant
+
+
+10/11: 
+
+“I’m gonna make a Ulysses S. Grant sigma edit”
+
+Unknown
+
+
+10/12: 
+
+“I wanna be fart”
+
+Me (meant to say “fiscally/financially smart”)
+
+
+10/13: 
+
+“Looks lesbian” 
+
+Owen, on Gavin Casalegno
+
+
+10/14: 
+
+“My water broke!”
+
+Owen (about the pumpkin that fell out from under his jacket) 
+
+
+10/14: 
+
+“Really?? You’re using her as a human shield? That’s your girlfriend.”
+
+Random actress at field of screams that broke character because of Owen
+
+
+10/17: 
+
+“Used to be incredibly sexy, and now I’m just incredibly racist and homophobic.” 
+
+Grant?
+
+
+10/23: 
+
+“Then I wouldn’t even know if I hit the neighbor’s cat while mowing the lawn. I’ve tried- they’re just too fast…just kidding.”
+
+Coach 
+
+
+10/23: 
+
+“Híjole Corbin, what’s wrong with you??”
+
+Ryan
+
+
+10/23: 
+
+“Now we’ve got attacks and no forgiveness.”
+
+Coach
+
+
+10/23: 
+
+“I just swallowed spit and burped at the same time. I think it took a screenshot”
+
+Elgin
+
+
+10/24: 
+
+“Zane, kill yourself now before I do it for you”
+
+Ian?
+
+
+10/25: 
+
+“Wish I coulda bought some of that burned up land”
+
+Ian?, about Maui
+
+
+10/25: 
+
+“I’m not saying Dwayne started the wildfire, but…”
+
+Grant, also about Maui
+
+
+10/25: 
+
+“My favorite president is Nixon, cause he’s a criminal.”
+
+Blazevic
+
+
+10/25: 
+
+Elijah: “I declare racism gone”
+
+Blazevic: “Thank you Obama”
+
+
+
+10/25: 
+
+“The trade-off is, you won’t die”
+
+Blazevic
+
+
+10/26: 
+
+“So… do flowers know trigonometry?”
+
+Jonathan 
+
+
+10/26: 
+
+“Yellow apples deserve the hate”
+
+Sariah 
+
+
+10/27: 
+
+“You already lost your blonde head”
+
+Coach 
+
+
+10/30: 
+
+Unknown 1: “If you’re a guy and you like Ryan Reynolds, you’re straight”
+
+Unknown 2: “oh I hate Ryan Reynolds”
+
+
+
+10/30: 
+
+“I wanna be like Bill Cosby when I grow up”
+
+Unknown
+
+
+10/30: 
+
+“Stop gaslighting me, Sam”
+
+Chris 
+
+
+10/30: 
+
+“He just, he needed to learn modesty”
+
+Dad, on my brother being born naked
+
+
+10/31: 
+
+Hayden: “Is there something wrong with Britain?”
+
+like four people: “Yes”
+
+
+
+10/31: 
+
+“Yo Bowler’s wearing pants?!”
+
+Jonathan?
+
+
+10/31: 
+
+“That was the hardest fart-“
+
+Bowler
+
+
+10/31: 
+
+“What in the redneckery are you doing?”
+
+Giselle
+
+
+10/31: 
+
+“Respectfully, shut up” 
+
+Owen, again 
+
+
+11/2: 
+
+“Wow… I’m taking a lot of verbal abuse here”
+
+Coach
+
+
+11/2: 
+
+“Whoever talks about the Ute’s next, I get to take his sister on a date”
+
+Raf
+
+
+11/2: 
+
+“So do you just buy that at your local cannabis store or what?”
+
+Noah
+
+
+11/2: 
+
+“It’s really, really easy. Until it’s not.”
+
+Bowler
+
+
+11/2: 
+
+“DIRECTION, AND MAGNITUDE”
+
+Bowler
+
+
+11/2: 
+
+Bowler: “This is where the rigorous starts to kick in” 
+
+Elijah: “Nuh uh”
+
+
+
+11/2: 
+
+“I know about airplanes  ☝️🤓”
+
+Giselle
+
+
+11/7:
+
+“Mulch is for everyone. Mulch does not discriminate. Mulch is love”
+
+Grant 
+
+
+11/7:
+
+“Guys, we are all having mass hysteria right now”
+
+Elijah (after mulch came up)
+
+
+11/7: 
+
+“…staple my hamster to the wall…”
+
+Unknown???
+
+
+11/8:
+
+“Shut up, with respect”
+
+Owen 
+
+
+11/8: 
+
+“Government cheese is good 👌”
+
+Blazevic
+
+
+11/8:
+
+“Why’s the air spicy?”
+
+Cash or Cole’s impression of Hitler during the mustard gas attack that got him hospitalized at the end of WW1
+
+
+11/9:
+
+“Smells like nerd in here”
+
+Owen (about the PC lab)
+
+
+11/9:
+
+“You’re a sick, twisted individual”
+
+Bowler 
+
+
+11/14:
+
+“You know it’s bouta be an immaculate meal when the bottom of the bag is a different color”
+
+Raf
+
+
+11/14: 
+
+“I feel like I zoned out in 8th grade and never zoned back in”
+
+Elijah
+
+
+11/14: 
+
+“My nerd resume is stacked”
+
+Grant
+
+
+11/14: 
+
+“He no longer looks like a Subway Surfers character” “He no longer looks like you gotta unlock his character”
+
+Grant 
+
+
+11/14: 
+
+“I’m not gay, Bishop”
+
+Owen 
+
+
+11/14: 
+
+“Hel- heck no”
+
+Me (it was an unfortunate accident, only one witness)
+
+
+11/20:
+
+“I don’t dislike y’all because you eat skittles n snort em or something”
+
+Coach
+
+
+11/20: 
+
+“Have you repented now of your poopoo face?”
+
+Coach 
+
+
+11/20: 
+
+“Have any of you been to North Korea?”
+
+Blazevic
+
+
+11/21: 
+
+“How can you be over the age of 18 in Utah without 8 kids?”
+
+Elijah 
+
+
+11/21: 
+
+“It smells like organic ketchup if it was bleached”
+
+Jonathan
+
+
+11/21: 
+
+Grant: “who was it?”
+
+Bowler: “North”
+
+Grant: “Oh of course it was, piece of s***.”
+
+Bowler: “…true”
+
+
+
+11/29: 
+
+“You moron!”
+
+Owen (after I told him there was pineapple on the pizza I made) 
+
+
+12/1: 
+
+Me: “Suck it!!”
+
+Owen: “Suck what?”
+
+
+
+12/5: 
+
+“This water tastes like fiber”
+
+Joely
+
+
+12/5: 
+
+“I gave myself an eye hickey”
+
+Charese
+
+
+12/8: 
+
+“It doesn’t matter that he’s a minor. The fact that he likes minors means he should GO TO JAIL.”
+
+Grant
+
+
+12/12: 
+
+“Why’re your dogs just all out there?”
+
+Kate
+
+
+12/13: 
+
+“NOOO! What makes you a top???”
+
+Kamella 
+
+
+12/14: 
+
+“Also, can I do a backflip on your tramp?”
+
+Joe Mack to Coach
+
+
+12/14: 
+
+“We need solulu not delulu”
+
+Mom
+
+
+12/14:
+
+“He needs to step up or step back”
+
+Mom
+
+
+12/15: 
+
+“Fake blond. Fake tan. Diseasingly blue eyes.” 
+
+Sariah about Jeremiah Fisher
+
+
+12/15: 
+
+“That’s diseasing. I love it.”
+
+Sariah 
+
+
+12/17:
+
+“They’re creepy. And plus they can fly.”
+
+Dad about birds
+
+
+12/17: 
+
+“I feel like pigeons are more rodents than chipmunks”
+
+Dad
+
+
+12/26:
+
+“I will kill you so fast”
+
+Jason (to dad, again) 
+
+
+
+
+
+
+2024 quote book
+
+
+
+1/1: 
+
+[indian accent] “Let it grow, let it grow.”
+
+Joely
+
+
+1/5:
+
+“That’s cocaine don’t snort that.”
+
+Judd
+
+
+1/6: 
+
+“I can be gay for my guitar.”
+
+Dad
+
+
+1/9: 
+
+“They got their stuff deviously blipped.”
+
+Joe Mack (about the second time Nephi and his brothers went to get the plates)
+
+
+1/9: 
+
+“You wanna be a cool kid, and all the cool kids do crack.”
+
+Sis Durante
+
+
+1/19:
+
+“I’d have to lick a light socket to get hair like that.”
+
+Coach
+
+
+1/20: 
+
+“Bro looks like a cartoon vampire.”
+
+Sariah
+
+
+1/20: 
+
+“I cute.”
+
+Liza Bean
+
+
+1/23:
+
+“Dude, hydroplaning is kinda fun though.”
+
+Elijah 
+
+
+1/25:
+
+"God is on the side with the best artillery."
+
+Craig
+
+
+1/25:
+
+"They faked it, they went to Hollywood, they went to Hollywood and those Hollywood elites faked the d*** moon landing."
+
+Grant
+
+
+1/25: 
+
+Clay: "How do rockets work?"
+
+Grant: "Silly little explosion"
+
+
+
+1/28:
+
+“I …don’t miss him.”
+
+Sasha about Owen B. 
+
+
+1/29: 
+
+“Casinos are literally like charities, they’re just giving away free money. If you lose, just keep playing-you’ll eventually win.”
+
+Unknown
+
+
+1/29: 
+
+“I’m a die-hard Chiefs fan, like, I used to watch games during class and s***, but even I wanted the Ravens to win, just cause f*** Taylor Swift.”
+
+Grant
+
+
+1/30:
+
+“You get repped by your own bar, that’s crazy.”
+
+Grant
+
+
+1/31: 
+
+“Dude as a little kid I wonder why I was allowed to be let outside.”
+
+Sariah
+
+
+2/6: 
+
+“Kenneth, I would buy you something really nice if you could help me with that - like a chainsaw.” 
+
+Coach
+
+
+2/6: 
+
+“The less force on your face the better."
+
+Clay
+
+
+2/9: 
+
+Victoria: “What are we on?”
+
+Sasha: “Crack.” 
+
+
+
+2/10: 
+
+“Buttcheeks.”
+
+Reese (at least 4 times in <20 minutes)
+
+
+2/12: 
+
+"Hold on a second, I gotta verify - you guys are bamboozlers."
+
+- Coach
+
+
+
+2/12: 
+
+"Women are scary"
+
+like four guys at once: "It's true."
+
+
+
+2/12: 
+
+"That just don't make your day when you get nailed en los ojos con nails."
+
+Coach
+
+
+2/13: 
+
+“What Ben, why don’t you get up here and play you dirty blind rat?!”
+
+Sister Durante
+
+
+2/13: 
+
+Gentry: “I wanna have like an extermination business.”
+
+Durante: “Wait like exterminating what.?”
+
+Logan: “People.”
+
+
+
+2/13: 
+
+“Don’t worry, you’re a senior, you’re useless to me.”
+
+Noah
+
+
+2/13: 
+
+"Is your mom single?"
+
+Elgin: "no"
+
+"Can your dad fight?"
+
+
+
+2/13: 
+
+Sam: "Maybe they just like art."
+
+Elijah: "Is that even art?"
+
+Sam: "It's.. pretty."
+
+
+
+2/15:
+
+"Just jump right before the elevator hits the ground, you'll be fine."
+
+"If there's a shockwave, just jump over it."
+
+
+
+2/15:
+
+Clay [about hole through the earth problem]: "If you got rid of enough air, you would be an earth-sized pendulum."
+
+Elijah: "That would be a crazy torture method."
+
+
+
+2/16: 
+
+“Their tacos are the perfect kind of nasty!”
+
+Jason about JitB
+
+
+2/16: 
+
+“HAMBURGLER SAID IT!”
+
+Dad 
+
+
+2/16: 
+
+“Maybe, if you had higher expectations, they wouldn’t be perfect.”
+
+Jason about Dad’s love of corn flake wreaths
+
+
+2/20: 
+
+Ward: “What’s the key here?”
+
+Ryan (quietly): “..Jesus”
+
+
+
+2/20:
+
+Some mess about how when JFK died they actually just threw the bullet all the way around the world at 8000 meters a second and that's why there's the "Shot Heard Round the World."
+
+
+
+2/20:
+
+"What if we like, stopped that?"
+
+Elijah, about gravity
+
+
+2/20: 
+
+“I’m Thick Shady. Not-So-Slim Shady.”
+
+Grant
+
+
+2/20: 
+
+“Sucks to suck bro, pay attention.”
+
+Joely to Bishop
+
+
+2/22: 
+
+“Have you guys ever realized what a missed opportunity it was to put “El Fin” at the end of Nemo?”
+
+Raf 
+
+
+2/22: 
+
+“I could beat up a five year old.”
+
+Elgin
+
+
+2/22: 
+
+“Honestly, what do you think people taste like?”
+
+Grant (to which Chris definitively answered) 
+
+
+2/23: 
+
+“Yeah I’m Sister Beast.”
+
+Sister Durante
+
+
+2/23: 
+
+“I’m the emotional support that makes people question reality.” 
+
+Laneah
+
+
+2/24: 
+
+“I don’t kiss girls…..I kiss women. I’m not a pedophile.”
+
+Joely 
+
+
+2/26: 
+
+Unknown: “You look like you’d be on Twitter all day Grant.” 
+
+Grant: “That’s the most offensive s*** I’ve ever heard. I’m gonna kill myself because you said that.” 
+
+
+
+2/26:
+
+“I love hate speech.”
+
+Unknown
+
+
+3/?: 
+
+“Quiet my brother with beautiful hair- Imma smack you upside the head.”
+
+Coach
+
+
+3/1: 
+
+“Is it a pinecone?”
+
+Dad
+
+
+3/3: 
+
+“I chopsticked the crap out of that burrito.”
+
+Joely
+
+
+3/4: 
+
+Unknown: “Giselle are you cooked for the quiz?”
+
+Giselle: “Wait, there’s a quiz today?”
+
+
+
+3/5:
+
+"I drink from paper straws so Taylor Swift can fly her jet."
+
+Elijah 
+
+
+3/8-9?: 
+
+“DANG”
+
+Owen, about a shirtless pic of Ryan Reynolds
+
+
+3/19: 
+
+“We lost to Hurricane?! Do they even have a team?”
+
+Coach
+
+
+3/19: 
+
+“Clay is denser than water.”
+
+Clay
+
+
+3/19: 
+
+“No shut up…….with respect and love and all that.”
+
+Owen G
+
+
+3/23:
+
+Chris: “I feel like you would be a politician.”
+
+Elijah: “I don’t know if that’s a compliment”
+
+Chris: “It’s not.” 
+
+
+
+3/27: 
+
+“So, you future losers of America...”
+
+Coach
+
+
+3/28: 
+
+“Are you suggesting I’ve been to Epstein’s island?”
+
+Hayden
+
+
+3/28: 
+
+“If you use Celsius you’re a commie.”
+
+Grant
+
+
+3/28: 
+
+“Did I hear Queer Beer?”
+
+Cash?, at mention of Bud Light
+
+
+3/29: 
+
+“We got some alcohol.”
+
+Clay
+
+
+4/2:
+
+“Move your feet, and I’ll guide you. That’s what Heavenly Father does. I’m not Him.”
+
+Coach 
+
+
+4/2: 
+
+“He’s holding it like a stuffed animal.” 
+
+Alyssa, about Luke and his license plate 
+
+
+4/2: 
+
+“I’ve heard two extreme thuds here.”
+
+Coach
+
+
+4/2: 
+
+“I still believe I could make a boat that floats on the atmosphere.” 
+
+Elijah
+
+
+4/2: 
+
+“He’s the first one to get a kill.”
+
+Elgin, about Cain
+
+
+4/2: 
+
+“Does June come before July?”
+
+Owen G
+
+
+4/3: 
+
+“That’s our boy, isn’t he cute?”
+
+Sister Durante, about Ezra Taft Benson
+
+
+4/4: 
+
+“Bud Light’s a vegetable!”
+
+Grant 
+
+
+4/8: 
+
+“I’m gay for mom.”
+
+my dad
+
+
+4/9: 
+
+"I think this cures my autism."
+
+Elijah 
+
+
+4/10: 
+
+“You are pushing the bounds of what counts as human rights.”
+
+Harrison
+
+
+4/10: 
+
+“Sorry, I was in a vertical meeting.”
+
+President Olson
+
+
+4/11:
+
+"Dolphins are actually humans and they're terrible people."
+
+Elijah 
+
+
+4/11: 
+
+"So is there like a natural frequency of bones?"
+
+Elijah
+
+
+4/11:
+
+Elijah: "Sick."
+
+Clay: "Yeah, it is..."
+
+
+
+4/11:
+
+"Honestly we should bring that person back to life and vibrate their brain for building that stupid bridge."
+
+Grant
+
+
+4/11: 
+
+“The house never wins, literally just play another hand, win everything back, then one more and you triple your kid’s college fund.”
+
+Grant
+
+
+4/11: 
+
+“If I take $50 and gamble it, can whatever I leave with just be my grade?”
+
+Cash
+
+
+4/12: 
+
+“This is the future of war crimes right here.”
+
+Elijah 
+
+
+4/15: 
+
+“I wanna make enough money where my wife doesn’t have to look at price tags.”
+
+Joe Mack 
+
+
+4/15:
+
+“Chat, what if God gave us the second kidney as a start-up bonus?”
+
+Elijah
+
+
+4/16: 
+
+Coach: “Cazar (to hunt). Casarse (to get married). Sometimes at BYU, they’re bout the same thing.”
+
+Raf: “..cause they’re cougars.”
+
+
+
+4/16: 
+
+“Que (k?) sexy.”
+
+Coach
+
+
+4/18: 
+
+“Blazevic’s muscles are fake, they’re inflatable.”
+
+Chris
+
+
+4/18: 
+
+“They don’t burn books, they burn people. They only like two things: fighting and poetry.”
+
+Johnson, on Vikings
+
+
+4/22: 
+
+“Blazevic is just three kids in a trenchcoat.”
+
+?
+
+
+4/25: 
+
+“King Benjamin, he’s awesome, some might even say he’s the GOAT, but I wouldn’t, cause I’m not fourteen.”
+
+Sis. Durante
+
+
+4/26: 
+
+“Microplastics are good for you, full of fiber.”
+
+Owen G
+
+
+4/the last several weeks: 
+
+“Fweh!” 
+
+Elijah
+
+
+4/29: 
+
+“Whoever tells you that bribery doesn’t work, they’re lying.”
+
+Logan
+
+
+4/29: 
+
+“I’m hope-maxxing right now.”
+
+Elijah
+
+
+5/3: 
+
+Zane: “Me and Jon’s jokes toward each other are consensual.”
+
+Jon: “Both parties have to consent dumba**.”
+
+
+
+5/5: 
+
+“Corbin you rat fink!”
+
+Coach
+
+
+5/7: 
+
+“We didn’t have tumbleweeds, just jaywalkers.”
+
+Owen B
+
+
+5/13: 
+
+“Abinadi dropped such bars.”
+
+Sister Durante 
+
+
+5/16: 
+
+“That sounds like a circle of death I could get into.” 
+
+Coach Ward
+
+
+5/17: 
+
+“I don’t know what respect is.”
+
+Calvin
+
+
+5/24: 
+
+[mobster accent] “Arr matey, I pity da fool, ye always after me lucky charms!” 
+
+Peter 
+
+
+5/31: 
+
+“A FREE taxidermied polar bear?!”
+
+Jason
+
+
+5/31: 
+
+“It’s a bwaahaahaa look.”
+
+Michele
+
+
+6/4: 
+
+“So like, when America was made.. like, when Hamilton happened…”
+
+Kamella 
+
+
+6/4: 
+
+“So I don’t get what happened in the time between sailing on the ark, and whatever prophet shrunk it…”
+
+Dad
+
+
+6/8: 
+
+“At least they had the decency to be mediocre.”
+
+Dad
+
+
+6/8: 
+
+“He looks like he smells like paste.”
+
+Dad 
+
+
+6/13: 
+
+“I’m not a pessimist, I just believe everything will eventually go wrong.”
+
+Audrey
+
+
+——
+
+FSY: 
+
+
+
+6/18: 
+
+“He’s such a Jesus-looking guy!”
+
+Joely 
+
+
+6/18: 
+
+“Santa’s actually kinda bad though.”
+
+Katelyn
+
+
+6/18: 
+
+“Guys there are some FISH in the temple!”
+
+Bro. Bangerter
+
+
+6/18: 
+
+“Pretty white girls and steak, this is the church for me!”
+
+Virgil
+
+
+6/18: 
+
+Joely: “That’s embar-rossing.”
+
+Patrick: “Who’s Emba Rossing?”
+
+
+
+6/18: 
+
+“AH SPIDER! SHUT IT DOWN SHUT IT DOWN!”
+
+Katelyn
+
+
+6/18: 
+
+“He’s a child of God, but like the worst one.”
+
+Joely 
+
+
+6/19: 
+
+“He’s bootylicious.” 
+
+Joely
+
+
+6/19: 
+
+“That was WEAK!”
+
+Katelyn 
+
+
+6/19: 
+
+“They got roasted like a piece of toast.”
+
+Maverick 
+
+
+6/19: 
+
+“Get bloated with Jesus.”
+
+Joely
+
+
+6/19: 
+
+“Satan was really trying tonight.”
+
+Des
+
+
+6/19: 
+
+“YEAHHH he’s fine like aged wine.”
+
+Joely
+
+
+6/19: 
+
+“Self control is LAMEEEE.”
+
+Rachel
+
+
+6/19:
+
+“Who’s under a beanbag? Not THEM!”
+
+Joely 
+
+
+6/19: 
+
+“I was obsessed with Asians.”
+
+Joely 
+
+
+6/19: 
+
+Des: “Did it mess up your brain at all?”
+
+Sasha: “Probably.”
+
+
+
+6/19:
+
+“Payton’s fed UP!”
+
+Sasha
+
+
+6/20: 
+
+“BONK!”
+
+Sasha
+
+
+6/20:
+
+“I don’t want AIDS on my shoes.”
+
+Katelyn
+
+
+6/20: 
+
+“He don’t realize what he’s GYATT.”
+
+Joely
+
+
+6/20:
+
+“DONE! 💪”
+
+Joely
+
+
+6/20: 
+
+“Raws is an endowed daughter of God.”
+
+Sasha
+
+
+6/20: 
+
+“Ayo you write like a printer.”
+
+Elijah
+
+
+6/20: 
+
+“I want to break up with you.” 
+
+Unknown, very casually
+
+
+6/20: 
+
+“Oh he’s thirsty, he’s thirsty for Jesus.”
+
+Joey
+
+
+6/20: 
+
+“Go away trees! I hate you!”
+
+Joey
+
+
+6/20: 
+
+“Now, I’m not preaching false doctrine right now…”
+
+Bro. Rasmussen 
+
+
+6/20:
+
+*slurp* *BURRRP* [echos]
+
+Joely 
+
+
+6/20: 
+
+“He’s a silly goose.”
+
+Sasha 
+
+
+6/20: 
+
+“God and everybody’s just chillin up there.”
+
+Kenzie
+
+
+6/20: 
+
+“My stomach is like bleUAH!”
+
+Rachel
+
+
+6/20: 
+
+“He clogs my mind.”
+
+Katelyn
+
+
+6/21: 
+
+“We even said her favorite word: food.”
+
+Kenzie 
+
+
+6/21: 
+
+“What in the frickity frack is this?”
+
+Sasha
+
+
+6/21: 
+
+“Bro I’ve been saying that all day every day but ok.”
+
+Sasha
+
+
+6/21: 
+
+“Lower. Your. Finger.”
+
+Patrick
+
+
+6/21: 
+
+“Get wrecked, Raws.”
+
+Joely
+
+
+6/21: 
+
+“Awright.”
+
+Various dudes 
+
+
+6/21: 
+
+“Boom chicka.”
+
+Bro. Rassmussen 
+
+
+6/21: 
+
+“It’s a tan line of God.”
+
+Joely 
+
+
+6/21: 
+
+“It’s like drugs, he just can’t stop.”
+
+Kenzie
+
+
+6/21: 
+
+[clutching pole] “I want superpowers!”
+
+Sasha
+
+
+6/21: 
+
+“I wanna be the Flash!”
+
+Joely
+
+
+6/21: 
+
+“Awe! I was planning on being dishonest.”
+
+Sasha
+
+
+6/21: 
+
+“Jo-e-lie.”
+
+Bryce
+
+
+6/21: 
+
+“BOOM! Pale!”
+
+Hadley
+
+
+6/21: 
+
+“Don’t ever wash that hand now.”
+
+Chase
+
+
+6/21: 
+
+“I’m not gay.”
+
+Bryce
+
+
+6/21: 
+
+“That’s a big word. It means truthfulness. I think. Don’t quote me on that.” 
+
+Raws
+
+
+6/21: 
+
+“If Raws’s handwriting was a person, I’d go for it.”
+
+Joely
+
+
+6/21: 
+
+“Bro went mute overnight.”
+
+Hadley 
+
+
+6/21: 
+
+“Why am I built like a traffic cone?”
+
+Katelyn 
+
+
+6/21: 
+
+“He’s the gayest straight man there ever was.”
+
+Kenzie 
+
+
+6/21: 
+
+“Don’t read the Book of Mormon, that’s how they get you.”
+
+Billboard seen by Raws
+
+
+——
+
+
+
+6/23: 
+
+“I can’t wait to be put on drugs.” 
+
+Joely
+
+
+6/24: 
+
+“I don’t want you to see my buns.”
+
+Bishop Langley
+
+
+6/25: 
+
+“I’m gonna give you the cold and you’re old so it’s devastating.”
+
+Bishop Langley 
+
+
+7/15: 
+
+“Nemo and Marlin.”
+
+
+
+7/16: 
+
+“The world has blown up as per usual.”
+
+Sam
+
+
+7/16:
+
+“He looks like a bandit on sesame street.”
+
+Richard
+
+
+8/1: 
+
+“Menopause?”
+
+Richard
+
+
+8/1: 
+
+“I bite.”
+
+Saige
+
+
+8/3: 
+
+“I just punched myself in the throat.”
+
+Joely
+
+
+8/10: 
+
+“Is this what bread feels like in the toaster?”
+
+Kamella
+
+
+8/15: 
+
+“Don’t be stupid.”
+
+Bowler
+
+
+8/18:
+
+“Born to goon and fish all day, forced to get an education.”
+
+Cash
+
+
+8/19: 
+
+[whisper] "I despise them."
+
+Ionita, about decimals
+
+
+8/26:
+
+"We're gonna ignore the first two, cause they're not real."
+
+Ross
+ 
+
+8/31:
+
+“I’m racist for strawberries.”
+
+Sasha
+
+
+8/31: 
+
+“I wanna bedazzle a horse so bad.”
+
+Joely
+
+
+9/3: 
+
+“This brings us to the biggest point, which is that you can’t trust computers.”
+
+Ionita
+
+
+9/3: 
+
+“Some people, they exuberate dumminess.”
+
+Sneddon
+
+
+9/6: 
+
+“I don’t like dark mode-it feels nefarious.”
+
+Unknown
+
+
+9/9:
+
+“The purpose of the project is to make annoying sounds.” 
+
+Larsen
+
+
+9/9:
+
+“We’re gonna be fighting the system.”
+
+Stander 
+
+
+9/11: 
+
+“Silence means success.”
+
+Ross
+
+
+9/11: 
+
+“It is designed for laziness.”
+
+Ross
+
+
+9/13: 
+
+“I'm going to forcefully remove your esophagus.”
+
+Chris
+
+
+9/15: 
+
+“What’s the Middle East?”
+
+Joely
+
+
+9/18: 
+
+“Have you ever heard the N-word?”
+
+… (no reply)
+
+“Are you ready?”
+
+Austin
+
+
+9/23:
+
+“It looks like they just kinda wanted to do maximum violence.” 
+
+Ross
+
+
+9/26:
+
+“Pain and suffering simulator, that’s what we’re doing.”
+
+Unknown CS 1400 student 
+
+
+9/26:
+
+“I hope you get diarrhea now.”
+
+Joely
+
+
+9/27:
+
+“Imagine how sad my life would be if fry sauce didn’t exist..”
+
+Kamella
+
+
+9/30: 
+
+“Life is too short to reach for the trackpad.”
+
+Russ
+
+
+10/1:
+
+“Oh my gosh I almost said inmates.”
+
+Johnson (on those in hospice)
+
+
+10/2: 
+
+“Have you heard of torture?”
+
+Bart
+
+
+10/3: 
+
+“He’s beautiful. He’s gorgeous.”
+
+Kamella 
+
+
+10/7:
+
+“Unfortunately, you have to follow the rules willingly.”
+
+Stander
+ 
+
+10/8: 
+
+“We focused on eliminating our kids.” 
+
+Johnson
+
+
+10/9: 
+
+“I want you to be scrappy.”
+
+Stander
+
+
+10/11: 
+
+“It's always fun to stop being tortured.” 
+
+Dad
+
+
+10/15:
+
+“It's crazy that a baby that was just born will be famous one day.” 
+
+Joely
+
+
+10/15:
+
+“Of course Las Vegas would cheer for Barabbas.”
+
+Josiah Queen
+
+
+10/16: 
+
+“Did you know that the Philippines is the Korea of Brazil?”
+
+Kenny
+
+
+10/16: 
+
+“You guys haha, not getting cancer!”
+
+Kenny
+
+
+10/16: 
+
+“We’re bonding over our shared love of not dying.”
+
+Jason
+
+
+10/16:
+
+“FUSH NNN CHUPS!”
+
+Kenny & Dad
+
+
+10/22:
+
+"I'm gonna throw hands with a baby." 
+
+Joely
+
+
+10/23:
+
+"I am a proponent of true laziness."
+
+Larsen
+
+
+10/23:
+
+“That sounded like a velociraptor.”
+
+Joely
+
+
+10/30: 
+
+“My goal is to die before I ever have to use Facebook.”
+
+Stander 
+
+
+10/30: 
+
+“I’m really good at abusing the kids with ropes.”
+
+Bishop, about idek dude what
+
+
+11/5: 
+
+“Time flies when you’re sitting in brainrot.”
+
+Victoria
+
+
+11/10:
+
+“What are vowels?”
+
+Owen
+
+
+11/12: 
+
+Nature video: “Have you ever wanted to be invisible?”
+
+Johnson: [quietly] “..yes.” 
+
+
+
+11/15: 
+
+“Really you’re bodyshaming a fire hydrant?”
+
+Victoria 
+
+
+11/15: 
+
+“That is SO pretty, how do you come up with that??”
+
+Elijah, about the sky
+
+
+11/15:
+
+“Every mexican in an 8 mile radius just shot themselves when you said “vegetarian burrito””.
+
+Saul (“vegetarian burrito” by Owen)
+
+
+11/15:
+
+“I was tryna watch Jake Paul get murdered.”
+
+Saul
+
+
+11/19:
+
+“This is my Samuel the Lamanite moment.”
+
+Johnson
+
+
+11/26:
+
+“I don’t know why. But I like it.”
+
+Johnson
+
+
+12/2:
+
+“I feel like maybe I should talk to my therapist about this.”
+
+Ross, about Wordle
+
+2025 quote book
+
+
+
+1/4: 
+
+“Kamella, you have frosting on your forehead.”
+
+Joely 
+
+
+1/6: 
+
+Stander: “Let’s do something useful.”
+
+Student: “The syllabus?”
+
+Stander: “That’s not useful.”
+
+
+
+1/6:
+
+“I’m saying we need to solve this problem cause our lives depend on it. Imagine.”
+
+Stander
+
+
+1/6: 
+
+“I was gonna say or then the building blows up, but that’s not cool.” 
+
+Stander
+
+
+1/6: 
+
+Owen: “Have you met my sister?”
+
+Saul: “Is she cute?”
+
+Owen: “She’s six.”
+
+
+
+1/6:
+
+“Nothing useful is actually possible.”
+
+Ross
+
+
+1/8: 
+
+“So we go moon people.”
+
+Coder 
+
+
+1/10:
+
+“You facetime like you’re 75.”
+
+Victoria
+
+
+1/12: 
+
+“We should have elephants in the chapel.”
+
+President Lund 
+
+
+1/13: 
+
+“We’re trying to make the fire marshal not too mad…”
+
+Stander 
+
+
+1/13:
+
+“Imagine being lactose intolerant.”
+
+
+
+1/18:
+
+“Oh no! We’re teaching her things.”
+
+Joely
+
+
+1/22:
+
+“The internet’s biggest predator is the backhoe.”
+
+Ross
+
+
+1/22:
+
+“Network partitions happen at different levels. Sometimes a switch goes bad, and sometimes a foreign adversary sends a sub to cut your cable.”
+
+Ross
+
+
+1/23:
+
+“No assault in the kitchen.”
+
+
+
+1/24: 
+
+Student: “I’m just acknowledging that this works.”
+
+Stander: “I thought you were acknowledging that I’m super cool.”
+
+
+
+1/26:
+
+“Weather apps are all liars. They must be run by Satan.”
+
+Elder Jorgensen 
+
+
+1/26: 
+
+“My kids are gonna be retarded cause I’m their MOM.”
+
+Joely 
+
+
+2/3: 
+
+“He looked like a terrorist,… in the nicest way possible.”
+
+Aspen
+
+
+2/9: 
+
+“Every guy worth his salt watches at least five hours of YouTube a day.”
+
+my dad
+
+
+2/9:
+
+“Got bloods, crips, and temple workers.”
+
+my dad on the super bowl halftime
+
+
+2/12: 
+
+“I got scooped by Mythbusters?!”
+
+Stander
+
+
+2/20: 
+
+Prof Gale [on cellular respiration]: “What organelle is needed for this?”
+
+Student: “The bourgeoisie.”
+
+
+
+2/24: 
+
+“A little salmonella never hurt nobody.”
+
+Student in culinary 
+
+
+2/28: 
+
+“I will go to prison off my own merits.”
+
+Aisea
+
+
+3/1: 
+
+“She roofied me. Politely.”
+
+
+
+3/1: 
+
+“I’m going to frolic, leave me alone.”
+
+Cameron
+
+
+3/10: 
+
+“But I got a slice of carrot.”
+
+Owen
+
+
+3/22:
+
+“No, I’m not gay. I wouldn’t have gotten into BYU if I was gay.”
+
+Bryce
+
+
+3/26:
+
+“Yo, my kids are gonna be betas?!”
+
+Sasha
+
+
+3/26: 
+
+“There’s pickleball in the kingdom, I’m convinced. Though I can’t use some of the same words I say here while playing it.”
+
+Bro. Wilkins
+
+
+4/12: 
+
+Lexi: “Personally, I think the earth is shaped like a star.”
+
+Owen: “That’s why the aliens haven’t found us, because we blend in with the other stars.”
+
+
+
+4/16: 
+
+“Is she still with him?”
+
+“Yeah but now she actually likes him.” 
+
+
+
+4/23: 
+
+“So Adam and Eve hid, but God found them cause He’s really good at hide and seek.”
+
+Bro. Wilkins
+
+
+5/6: 
+
+“I just like being racist to myself.”
+
+Victoria 
+
+
+6/2: 
+
+“She sounds adopted.”
+
+Wes
+
+
+6/16: 
+
+“Bro I’m still flabbergasted that my gummy bears are now soup.”
+
+Joely
+
+
+6/16: 
+
+Lifeguard: “Are you going to first aid for that?”
+
+Joely: “No I’m FINE.”
+
+
+
+6/17: 
+
+Sasha: “So I found out I’m pregnant.”
+
+Joely: “Because it rhymes with Grug.”
+
+
+
+6/17: 
+
+“We’re sorry toooooo.”
+
+Noah
+
+
+6/17: 
+
+“Can you guys please put your pants back on? 🙏”
+
+
+
+6/18:
+
+“Lowkey I fleeced the s*** out of this middle schooler.”
+
+Eddy
+
+
+7/4: 
+
+“If I was a shark I’d be so devious.”
+
+Joely
+
+
+7/7:
+
+“Have you ever met someone in St. George with a Suburban who wasn’t a mom with 4-5 kids?”
+
+Railey
+
+
+7/10: 
+
+“Poor is a mindset.”
+
+Railey
+
+
+7/29: 
+
+“It was just like the burning of my flesh.”
+
+Amber
+
+
+7/29:
+
+“Or, if you wanna end it all… you could.. drink it.”
+
+Amber, on how to use glow sticks
+
+
+7/31: 
+
+“Birkenstocks from daddy. Check the threads”
+
+
+
+8/30:
+
+“It’s wake-up time.”
+
+Max, after we told him the toys are asleep
+
+
+9/15:
+
+“It’s evil, it’s bad, it’s terrible, it’s evil.”
+
+Jeff
+
+
+9/15:
+
+“We go back in time, kill Linus Torvalds, but first let him invent Linux, take credit, and then delete Git forever.”
+
+
+
+9/16: 
+
+“My dude, I think you have asbestos.”
+
+
+
+10/1:
+
+“I have some pretty diabolical ideas.”
+
+Jeff
+
+
+10/4:
+
+Crowd sign: “I WAS AT SHEA”
+
+Paul McCartney: “Oh so was I”
+
+
+
+10/17:
+
+“Elvis got akumatized.”
+
+
+
+11/21:
+
+“Ugh I can smell the caffeine from here.”
+
+Ren
+
+
+12/12:
+
+“My love language is rage baiting.”
+
+Kamella 
+
+
+12/29: 
+
+“I want to be friends with a smoker.”
+
+Jason
+
+
+
+
+
+
+2026 quote book
+
+
+
+1/4: 
+
+“When am I not suspicious?”
+
+dad
+
+
+1/5:
+
+“We support workplace violence.”
+
+Wes
+
+
+1/19:
+
+“I’m going to pass the phone to someone who shows more affection to cheese than to her crush.”
+
+Eliza
+
+
+1/19:
+
+“I’m going to throw you in the trash and hold the lid down until the garbage truck comes.”
+
+Kamella
+
+
+1/21:
+
+“I love red-teaming LLMs.”
+
+ML student
+
+
+1/26:
+
+“This is why I hate software.”
+
+Software teacher
+
+
+2/11:
+
+“Gosh I hate computers.”
+
+Computing teacher
+
+
+3/15: 
+
+“If Popeye’s was a person I’d take a baseball bat to him. It’s like being let down by your hero.”
+
+Justin
+
+
+4/9:
+
+“You have as many married kids as Jason has taxidermied polar bears.”
+
+Nick
+
+
+4/9:
+
+“My sphincter was over-easy.”
+
+Nick
+
+
+4/9: 
+
+“#yokodidpearlharbor”
+
+Nick
+
+
+4/16:
+
+“I would rather my bro be a drug addict than be into Magic.”
+
+Hector
+
+
+4/17:
+
+“Now multiply and replenish the earth… at your discretion.”
+
+Aunt Malena
+
+
+4/22:
+
+“Yeah it’s Don’t-Kill-Yourself-Before-Finals Day.”
+
+Ren
+
+
+5/11: 
+
+“It’s so cool Max says ‘yeah’ way more than the n-word.”
+
+Grandma Chrys
+
+
+5/11: 
+
+“I don’t want to live very long but I do wanna live long enough for Dave to be gone.”
+
+My dad
+
+
+5/21:
+
+“If you aren’t gaslighting you aren’t trying.”
+
+Connor
+
+
+6/13:
+
+“I didn’t even have to pay you bro.”
+
+Carson (after Zach got on a pole)
+
+
+6/21:
+
+“Most people don’t know Daddy Jesus.”
+
+Natalie
+
+
+7/2: 
+
+“Amaleki was mogging by like at least 20 PSI but Alma prayed and he won.”
+
+Oliver
+
+
+7/8: 
+
+“I wish the Royal Albert Hall was in like, Kanab.”
+
+My dad
+
+
+7/9:
+
+Theisen: “He can run like 22 mph, that’s insane.”
+
+Nick: “Big deal, my car goes 60 easy.”
+
+
+
+7/13: 
+
+“He’s a mushroom, he’s a fun guy.”
+
+Grandpa Roy (posthumously)
+
+
+7/14:
+
+“They say English is the hardest language to learn, but I don’t buy it, I speak English and it was super easy to learn.”
+
+Austin (native English speaker)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  </script>
+
+  <script>
+    const yearSelect = document.getElementById("yearSelect");
+    const entriesRoot = document.getElementById("entries");
+    const boardRoot = document.getElementById("leaderboard");
+    const boardStatus = document.getElementById("boardStatus");
+    const summary = document.getElementById("summary");
+    const rawData = document.getElementById("quoteData").textContent || "";
+
+    function parseQuotes(rawText) {
+      const lines = rawText.replace(/\r\n/g, "\n").split("\n");
+      const records = [];
+      let year = null;
+      let active = null;
+
+      function closeActive() {
+        if (!active) return;
+
+        while (active.lines.length && !active.lines[0].trim()) active.lines.shift();
+        while (active.lines.length && !active.lines[active.lines.length - 1].trim()) active.lines.pop();
+
+        if (!active.date || !active.lines.length) {
+          active = null;
+          return;
+        }
+
+        const details = splitEntry(active.lines);
+        records.push({
+          year: active.year,
+          date: active.date,
+          quote: details.quote,
+          speaker: details.speaker
+        });
+
+        active = null;
+      }
+
+      const yearMatchRe = /^(\d{4})\s+quote\s+book\s*$/i;
+      const dateLineRe = /^(\d{1,2}\/.+):\s*$/;
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        const yearMatch = trimmed.match(yearMatchRe);
+        if (yearMatch) {
+          closeActive();
+          year = Number(yearMatch[1]);
+          continue;
+        }
+
+        if (trimmed === "——" || trimmed === "----") {
+          closeActive();
+          continue;
+        }
+
+        const dateMatch = trimmed.match(dateLineRe);
+        if (dateMatch) {
+          closeActive();
+          if (year) {
+            active = { year, date: dateMatch[1].trim(), lines: [] };
+          }
+          continue;
+        }
+
+        if (active) active.lines.push(line);
+      }
+
+      closeActive();
+      return records;
+    }
+
+    function splitEntry(rawLines) {
+      const lines = rawLines.slice();
+      let speakerIndex = -1;
+
+      for (let i = lines.length - 1; i >= 0; i -= 1) {
+        const t = lines[i].trim();
+        if (!t) continue;
+        if (t.includes("“") || t.includes("\"")) continue;
+        speakerIndex = i;
+        break;
+      }
+
+      if (speakerIndex === -1) {
+        const hasInlineAttribution = lines.some((line) => {
+          const t = line.trim();
+          return /^([^:\n]{1,80}):\s*\S/.test(t);
+        });
+
+        return { quote: lines.join("\n").trim(), speaker: hasInlineAttribution ? "" : "Unknown" };
+      }
+
+      return {
+        quote: lines.slice(0, speakerIndex).join("\n").trim() || lines.join("\n").trim(),
+        speaker: lines[speakerIndex].trim()
+      };
+    }
+
+    function canonicalName(rawSpeaker) {
+      if (!rawSpeaker) return null;
+
+      let cleaned = rawSpeaker.trim();
+      if (!cleaned) return null;
+      if (/^unknown/i.test(cleaned) || cleaned === "..." || cleaned === "?") return null;
+
+      cleaned = cleaned.replace(/^[-*]\s*/, "").trim();
+      cleaned = cleaned.replace(/\([^)]*\)/g, "").trim();
+      if (cleaned.includes(":")) cleaned = cleaned.split(":")[0].trim();
+      if (cleaned.includes(",")) cleaned = cleaned.split(",")[0].trim();
+
+      const key = cleaned.toLowerCase();
+      const aliasMap = {
+        "dad": "Dad",
+        "my dad": "Dad",
+        "mom": "Mom",
+        "my mom": "Mom",
+        "joey": "Joely",
+        "sis durante": "Sister Durante",
+        "bro. rassmussen": "Bro. Rasmussen"
+      };
+
+      if (aliasMap[key]) return aliasMap[key];
+      if (/^coach(\s+ward)?$/i.test(cleaned)) return "Coach Ward";
+
+      return cleaned;
+    }
+
+    function splitPeople(raw) {
+      if (!raw) return [];
+      return raw
+        .split(/\s*(?:&|\+|\/|\band\b)\s*/i)
+        .map((name) => name.trim())
+        .filter(Boolean);
+    }
+
+    function extractLeaderboardNames(record) {
+      const names = new Set();
+
+      for (const candidate of splitPeople(record.speaker)) {
+        const normalized = canonicalName(candidate);
+        if (normalized) names.add(normalized);
+      }
+
+      const quoteLines = (record.quote || "").split("\n");
+      for (const line of quoteLines) {
+        const t = line.trim();
+        const match = t.match(/^([^:\n]{1,80}):\s*\S/);
+        if (!match) continue;
+
+        for (const candidate of splitPeople(match[1])) {
+          const normalized = canonicalName(candidate);
+          if (normalized) names.add(normalized);
+        }
+      }
+
+      return [...names];
+    }
+
+    function getVisibleRecords(records, selectedYear) {
+      if (selectedYear === "all") return records;
+      return records.filter((record) => String(record.year) === selectedYear);
+    }
+
+    function formatDisplayDate(rawDate, year) {
+      const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+
+      const match = rawDate.trim().match(/^(\d{1,2})\/(\d{1,2})(\??)(.*)$/);
+      if (!match) {
+        return `${year} • ${rawDate}`;
+      }
+
+      const month = Number(match[1]);
+      const day = Number(match[2]);
+      const maybeQ = match[3] || "";
+      const rest = match[4] || "";
+
+      if (month < 1 || month > 12 || day < 1 || day > 31) {
+        return `${year} • ${rawDate}`;
+      }
+
+      return `${monthNames[month - 1]} ${day}${maybeQ}${rest}, ${year}`;
+    }
+
+    function renderEntries(visibleRecords) {
+      entriesRoot.innerHTML = "";
+
+      if (!visibleRecords.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No entries for this year.";
+        entriesRoot.appendChild(empty);
+        return;
+      }
+
+      visibleRecords.forEach((record) => {
+        const card = document.createElement("article");
+        card.className = "entry";
+
+        const head = document.createElement("div");
+        head.className = "entry-head";
+
+        const date = document.createElement("div");
+        date.className = "date";
+        date.textContent = formatDisplayDate(record.date, record.year);
+
+        const speaker = document.createElement("div");
+        speaker.className = "speaker";
+        speaker.textContent = `-${record.speaker}`;
+
+        const quote = document.createElement("p");
+        quote.className = "quote";
+        quote.textContent = record.quote;
+
+        head.append(date);
+        card.append(head, quote);
+        if (record.speaker) {
+          card.append(speaker);
+        }
+        entriesRoot.appendChild(card);
+      });
+    }
+
+    function renderLeaderboard(visibleRecords) {
+      boardRoot.innerHTML = "";
+      const counts = new Map();
+
+      for (const record of visibleRecords) {
+        const names = extractLeaderboardNames(record);
+        for (const name of names) {
+          counts.set(name, (counts.get(name) || 0) + 1);
+        }
+      }
+
+      const top = [...counts.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, 10);
+
+      if (!top.length) {
+        boardStatus.textContent = "No speaker counts for this filter.";
+        return;
+      }
+
+      boardStatus.textContent = `Top ${top.length} of ${counts.size} people`;
+
+      let currentRank = 0;
+      let prevCount = null;
+      top.forEach(([name, count], idx) => {
+        if (count !== prevCount) {
+          currentRank = idx + 1;
+        }
+        const li = document.createElement("li");
+        const left = document.createElement("span");
+        left.className = "leader-name";
+        const rank = document.createElement("span");
+        rank.className = "rank";
+        rank.textContent = `${count === prevCount ? "T" : ""}${currentRank}.`;
+        const who = document.createElement("strong");
+        who.textContent = name;
+        const total = document.createElement("span");
+        total.textContent = `${count} entr${count === 1 ? "y" : "ies"}`;
+        left.append(rank, who);
+        li.append(left, total);
+        boardRoot.appendChild(li);
+        prevCount = count;
+      });
+    }
+
+    function populateYearFilter(records) {
+      const years = [...new Set(records.map((r) => r.year))].sort((a, b) => b - a);
+      for (const y of years) {
+        const opt = document.createElement("option");
+        opt.value = String(y);
+        opt.textContent = String(y);
+        yearSelect.appendChild(opt);
+      }
+    }
+
+    function render(records) {
+      const selected = yearSelect.value;
+      const visible = getVisibleRecords(records, selected);
+      renderEntries(visible);
+      renderLeaderboard(visible);
+      summary.textContent = `${visible.length} entries${selected === "all" ? " across all years" : ` in ${selected}`}`;
+    }
+
+    const records = parseQuotes(rawData);
+    populateYearFilter(records);
+    render(records);
+
+    yearSelect.addEventListener("change", () => {
+      render(records);
+    });
+  </script>
+</body>
+</html>
